@@ -128,6 +128,50 @@ a { color: inherit; }
 .btn[disabled] { opacity: .55; cursor: default; }
 .spacer { flex: 1; }
 
+/* research hub (table view) */
+:root {
+  --p0-bg: #2F4C6E; --p0-fg: #C4DBF4;
+  --p1-bg: #2E5845; --p1-fg: #C2E4CF;
+  --p2-bg: #4A3C6A; --p2-fg: #DACAF2;
+  --p3-bg: #6A4C30; --p3-fg: #F1D5B3;
+  --p4-bg: #6A3D4D; --p4-fg: #F3CAD8;
+  --p5-bg: #3D4B54; --p5-fg: #D3DBDF;
+  --p6-bg: #655830; --p6-fg: #F1E3B3;
+}
+.pill { display: inline-block; max-width: 100%; border-radius: 6px; padding: 1px 9px; font-size: 12.5px; line-height: 1.6; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pc0 { background: var(--p0-bg); color: var(--p0-fg); } .pc1 { background: var(--p1-bg); color: var(--p1-fg); }
+.pc2 { background: var(--p2-bg); color: var(--p2-fg); } .pc3 { background: var(--p3-bg); color: var(--p3-fg); }
+.pc4 { background: var(--p4-bg); color: var(--p4-fg); } .pc5 { background: var(--p5-bg); color: var(--p5-fg); }
+.pc6 { background: var(--p6-bg); color: var(--p6-fg); }
+.cat-tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: thin; }
+.cat-tab { flex: none; border: 0; background: transparent; color: var(--muted); border-radius: 10px; padding: 0 14px; min-height: 40px; font-weight: 600; font-size: 14px; display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
+.cat-tab .n { font-family: var(--f-mono); font-size: 11px; font-weight: 400; }
+.cat-tab[aria-pressed="true"] { background: var(--card); color: var(--ink); }
+.filters { display: flex; flex-wrap: wrap; gap: 8px; }
+.filters .search { flex: 1 1 220px; min-width: 0; }
+.sel { min-height: 44px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); border-radius: 999px; padding: 0 14px; font: inherit; font-size: 14px; max-width: 100%; }
+.sel.on { border-color: var(--accent); color: var(--accent); }
+.count-line { display: flex; justify-content: space-between; gap: 10px; }
+.rtable { display: grid; gap: 0; }
+.rhead { display: none; }
+.rrow { border-top: 1px solid var(--line); }
+.rbtn { all: unset; box-sizing: border-box; width: 100%; cursor: pointer; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 14px 4px; }
+.rbtn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 8px; }
+.rbtn > span { min-width: 0; }
+.c-title { flex: 1 1 100%; font-weight: 700; font-size: 16px; line-height: 1.45; }
+.c-src { flex: 1 1 100%; order: 9; }
+.c-top { display: flex; flex-wrap: wrap; gap: 4px; }
+.rrow.open .rbtn { background: transparent; }
+.rdetail { background: var(--card); border-radius: 16px; padding: 16px 18px; margin: 0 0 14px; display: grid; gap: 10px; }
+.rdetail .meta-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; }
+@media (min-width: 760px) {
+  .rhead { display: grid; grid-template-columns: minmax(0, 2.4fr) minmax(0, 1.1fr) minmax(0, 1.3fr) minmax(0, .8fr) minmax(0, .7fr) minmax(0, 1.1fr); gap: 12px; padding: 0 4px 10px; }
+  .rbtn { display: grid; grid-template-columns: minmax(0, 2.4fr) minmax(0, 1.1fr) minmax(0, 1.3fr) minmax(0, .8fr) minmax(0, .7fr) minmax(0, 1.1fr); gap: 12px; align-items: center; padding: 12px 4px; }
+  .c-title { flex: none; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .c-src { flex: none; order: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rbtn:hover { background: rgba(241, 243, 240, .04); border-radius: 8px; }
+}
+
 /* states */
 .empty { border: 1px dashed var(--line); border-radius: 22px; padding: 28px 20px; color: var(--muted); display: grid; gap: 6px; }
 .empty strong { color: var(--ink); font-size: 16px; font-weight: 600; }
@@ -196,7 +240,7 @@ img { max-width: 100%; }
   function imgSrc(v) { v = String(v || ""); return /[.\/]/.test(v) ? v : "/_blob/" + v; }
 
   var S = {
-    route: "home", tag: null, q: "", expanded: {}, open: {}, drafts: {}, lightbox: null, toastMsg: "",
+    route: "home", tag: null, q: "", cat: "ALL", fType: "", fStatus: "", fTopic: "", sort: "new", expanded: {}, open: {}, drafts: {}, lightbox: null, toastMsg: "",
     db: null, user: null, uid: null, isAdmin: false, canWrite: false,
     comments: [], likes: [], names: {}, avatars: {}, confirm: null, busy: false,
     composing: false, pending: false, focusKey: null, sel: null
@@ -359,7 +403,78 @@ img { max-width: 100%; }
         h("div", { class: "sec-head" }, h("h2", { class: "t-sub", text: "최근 자료" }), h("span", { class: "t-meta", text: "LATEST" })),
         latest.length ? h("div", { class: "grid" }, latest.map(function (a) { return entryCard(a, likeBy, cmtBy); })) : emptyState("analysis")));
   }
+  function pillCls(v) { var n = 0; String(v).split("").forEach(function (c) { n = (n * 31 + c.charCodeAt(0)) >>> 0; }); return "pill pc" + (n % 7); }
+  function pill(v) { return h("span", { class: pillCls(v), text: v, title: v }); }
+  function topicsOf(a) { return Array.isArray(a.topics) ? a.topics : (Array.isArray(a.tags) ? a.tags : []); }
+  function uniqOf(list, fn) { var out = []; list.forEach(function (a) { [].concat(fn(a) || []).forEach(function (v) { if (v && out.indexOf(v) < 0) out.push(v); }); }); return out; }
+  function sel(label, opts, val, onchange) {
+    var el = h("select", { class: "sel" + (val ? " on" : ""), "aria-label": label, onchange: function (e) { onchange(e.target.value); sched(); } },
+      h("option", { value: "", text: label }), opts.map(function (o) { return h("option", { value: o, text: o }); }));
+    el.value = val || ""; return el;
+  }
+  function researchRow(a) {
+    var ex = !!S.expanded[a.id], link = safeUrl(a.url);
+    return h("div", { class: "rrow" + (ex ? " open" : "") },
+      h("button", { class: "rbtn", type: "button", "aria-expanded": String(ex), onclick: function () { S.expanded[a.id] = !ex; sched(); } },
+        h("span", { class: "c-title", text: a.title }),
+        h("span", null, a.category ? pill(a.category) : null),
+        h("span", { class: "c-top" }, topicsOf(a).map(pill)),
+        h("span", null, a.type ? pill(a.type) : null),
+        h("span", null, a.status ? pill(a.status) : null),
+        h("span", { class: "c-src t-meta", text: a.source || "" })),
+      ex ? h("div", { class: "rdetail" },
+        a.subtitle ? h("p", { class: "t-sub", text: a.subtitle }) : null,
+        a.body ? h("p", { class: "body", text: a.body }) : h("p", { class: "t-meta", text: "아직 정리한 요약이 없어요." }),
+        h("div", { class: "meta-row" },
+          a.date ? h("span", { class: "t-meta", text: fmtDate(a.date) }) : null,
+          link ? h("a", { class: "src-link", href: link, target: "_blank", rel: "noopener noreferrer", text: "원문 보기 ↗" }) : null)) : null);
+  }
+  function researchPage() {
+    var all = ENTRIES.filter(function (a) { return a.room === "research"; });
+    var cats = uniqOf(all, function (a) { return a.category; });
+    var types = uniqOf(all, function (a) { return a.type; });
+    var stats = uniqOf(all, function (a) { return a.status; });
+    var tops = uniqOf(all, topicsOf);
+    var q = (S.q || "").trim().toLowerCase();
+    var list = all.filter(function (a) {
+      if (S.cat !== "ALL" && a.category !== S.cat) return false;
+      if (S.fType && a.type !== S.fType) return false;
+      if (S.fStatus && a.status !== S.fStatus) return false;
+      if (S.fTopic && topicsOf(a).indexOf(S.fTopic) < 0) return false;
+      return !q || [a.title, a.subtitle, a.body, a.source, a.category, a.type, a.status, topicsOf(a).join(" ")].join(" ").toLowerCase().indexOf(q) >= 0;
+    });
+    list.sort(S.sort === "title" ? function (a, b) { return String(a.title).localeCompare(String(b.title), "ko"); } : function (a, b) { return String(b.date || "").localeCompare(String(a.date || "")); });
+    var countOf = function (c) { return all.filter(function (a) { return a.category === c; }).length; };
+    var narrowed = S.cat !== "ALL" || S.fType || S.fStatus || S.fTopic || q;
+    return h("div", null,
+      h("section", { class: "page-head" },
+        h("p", { class: "t-cat", text: ROOMS.research.no + " · " + all.length + " ENTRIES" }),
+        h("h1", { class: "t-page", text: ROOMS.research.label }),
+        h("p", { text: ROOMS.research.desc })),
+      h("section", { class: "sheet" },
+        !all.length ? emptyState("research") : [
+          h("div", { class: "cat-tabs", role: "group", "aria-label": "카테고리" },
+            [["ALL", all.length]].concat(cats.map(function (c) { return [c, countOf(c)]; })).map(function (c) {
+              return h("button", { class: "cat-tab", type: "button", "aria-pressed": String(S.cat === c[0]), onclick: function () { S.cat = c[0]; sched(); } },
+                c[0], h("span", { class: "n", text: c[1] }));
+            })),
+          h("div", { class: "filters" },
+            field("q", { class: "search", type: "search", placeholder: "검색 (제목, 요약, 매체, 주제)", "aria-label": "자료 검색", autocomplete: "off" }),
+            tops.length ? sel("주제", tops, S.fTopic, function (v) { S.fTopic = v; }) : null,
+            types.length ? sel("자료유형", types, S.fType, function (v) { S.fType = v; }) : null,
+            stats.length ? sel("상태", stats, S.fStatus, function (v) { S.fStatus = v; }) : null,
+            h("select", { class: "sel", "aria-label": "정렬", onchange: function (e) { S.sort = e.target.value; sched(); } },
+              h("option", { value: "new", text: "최신순" }), h("option", { value: "title", text: "제목순" }))),
+          h("div", { class: "count-line" }, h("span", { class: "t-meta", text: list.length + " / " + all.length }),
+            narrowed ? h("button", { class: "link", type: "button", text: "필터 지우기", onclick: function () { S.cat = "ALL"; S.fType = S.fStatus = S.fTopic = ""; S.q = ""; S.drafts.q = ""; sched(); } }) : null),
+          list.length ? h("div", { class: "rtable", role: "table" },
+            h("div", { class: "rhead t-meta", role: "row" }, ["이름", "카테고리", "주제", "자료유형", "상태", "매체"].map(function (t) { return h("span", { text: t }); })),
+            list.map(researchRow)) :
+          h("div", { class: "empty" }, h("strong", { text: "조건에 맞는 자료가 없어요" }), h("span", { text: "검색어나 필터를 바꿔보세요." }))
+        ]));
+  }
   function roomPage(k, likeBy, cmtBy) {
+    if (k === "research") return researchPage();
     var all = ENTRIES.filter(function (a) { return (a.room === "research" ? "research" : "analysis") === k; });
     var q = (S.q || "").trim().toLowerCase();
     var list = all.filter(function (a) {
@@ -410,7 +525,7 @@ img { max-width: 100%; }
   function readRoute() {
     var t = (location.hash || "").replace("#", "");
     var next = t === "analysis" || t === "research" ? t : "home";
-    if (next !== S.route) { S.route = next; S.tag = null; S.q = ""; S.drafts.q = ""; window.scrollTo(0, 0); }
+    if (next !== S.route) { S.route = next; S.tag = null; S.q = ""; S.cat = "ALL"; S.fType = S.fStatus = S.fTopic = ""; S.drafts.q = ""; window.scrollTo(0, 0); }
     sched();
   }
   window.addEventListener("hashchange", readRoute);
