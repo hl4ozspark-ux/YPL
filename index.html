@@ -172,6 +172,39 @@ a { color: inherit; }
   .rbtn:hover { background: rgba(241, 243, 240, .04); border-radius: 8px; }
 }
 
+/* article page */
+.post-wrap { padding-block: 16px 8px; display: grid; gap: 18px; }
+.back { color: var(--accent); text-decoration: none; font-weight: 600; font-size: 14px; min-height: 40px; display: inline-flex; align-items: center; justify-self: start; }
+.back:hover { text-decoration: underline; }
+.t-article { font-family: var(--f-display); font-weight: 700; font-size: clamp(28px, 7.2vw, 44px); line-height: 1.2; letter-spacing: -.015em; margin: 0; text-wrap: balance; overflow-wrap: anywhere; }
+.props { display: grid; gap: 12px; margin: 0; }
+.prop { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; }
+.prop dt { font-family: var(--f-mono); font-size: 12px; color: var(--muted); }
+.prop dd { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; overflow-wrap: anywhere; font-size: 15px; }
+@media (min-width: 640px) { .prop { grid-template-columns: 130px minmax(0, 1fr); gap: 12px; align-items: center; } }
+.read-link { display: inline-flex; align-items: center; min-height: 32px; color: var(--accent); font-weight: 600; font-size: 14px; text-decoration: none; }
+.read-link:hover { text-decoration: underline; }
+.prose { font-size: 16px; line-height: 1.85; max-width: 68ch; overflow-wrap: anywhere; }
+.prose > :first-child { margin-top: 0; }
+.prose h2 { font-weight: 700; font-size: clamp(22px, 5.4vw, 28px); line-height: 1.35; margin: 1.8em 0 .6em; }
+.prose h3 { font-weight: 700; font-size: 20px; line-height: 1.4; margin: 1.6em 0 .5em; }
+.prose h4 { font-weight: 600; font-size: 17px; margin: 1.4em 0 .4em; }
+.prose p { margin: 0 0 1.1em; }
+.prose ul, .prose ol { margin: 0 0 1.1em; padding-left: 1.3em; }
+.prose li { margin: .4em 0; }
+.prose blockquote { margin: 0 0 1.3em; padding: 14px 18px; background: var(--card); border-left: 4px solid var(--accent); border-radius: 0 14px 14px 0; }
+.prose blockquote p { margin: 0; }
+.prose blockquote p + p { margin-top: .6em; }
+.prose hr { border: 0; border-top: 1px solid var(--line); margin: 2em 0; }
+.prose img { display: block; max-width: 100%; height: auto; border-radius: 12px; margin: 1.2em 0; }
+.prose .tbl { overflow-x: auto; margin: 0 0 1.3em; }
+.prose table { border-collapse: collapse; min-width: 100%; }
+.prose th, .prose td { border: 1px solid var(--line); padding: 8px 12px; text-align: left; font-size: 14px; line-height: 1.6; vertical-align: top; }
+.prose th { background: var(--card); font-weight: 600; }
+.prose code { font-family: var(--f-mono); background: var(--card); padding: 1px 6px; border-radius: 6px; font-size: .9em; }
+.prose a { color: var(--accent); }
+.note { color: var(--muted); }
+
 /* states */
 .empty { border: 1px dashed var(--line); border-radius: 22px; padding: 28px 20px; color: var(--muted); display: grid; gap: 6px; }
 .empty strong { color: var(--ink); font-size: 16px; font-weight: 600; }
@@ -240,7 +273,7 @@ img { max-width: 100%; }
   function imgSrc(v) { v = String(v || ""); return /[.\/]/.test(v) ? v : "/_blob/" + v; }
 
   var S = {
-    route: "home", tag: null, q: "", cat: "ALL", fType: "", fStatus: "", fTopic: "", sort: "new", expanded: {}, open: {}, drafts: {}, lightbox: null, toastMsg: "",
+    route: "home", article: null, ready: false, articles: {}, tag: null, q: "", cat: "ALL", fType: "", fStatus: "", fTopic: "", sort: "new", expanded: {}, open: {}, drafts: {}, lightbox: null, toastMsg: "",
     db: null, user: null, uid: null, isAdmin: false, canWrite: false,
     comments: [], likes: [], names: {}, avatars: {}, confirm: null, busy: false,
     composing: false, pending: false, focusKey: null, sel: null
@@ -364,6 +397,7 @@ img { max-width: 100%; }
         (a.source || link) ? h("div", { class: "source" },
           a.source ? h("span", { class: "t-meta", text: a.source }) : null,
           link ? h("a", { class: "src-link", href: link, target: "_blank", rel: "noopener noreferrer", text: "원문 보기 ↗" }) : null) : null,
+        a.article ? h("a", { class: "read-link", href: "#" + (a.room === "research" ? "research" : "analysis") + "/" + encodeURIComponent(a.id), text: "글 전체 읽기 →" }) : null,
         a.body ? h("p", { class: "body" + (long && !ex ? " clamp" : ""), text: a.body }) : null,
         long ? h("button", { class: "link", type: "button", text: ex ? "접기" : "더보기", onclick: function () { S.expanded[a.id] = !ex; sched(); } }) : null,
         (a.tags || []).length ? h("div", { class: "tags" }, a.tags.map(function (t) { return h("button", { class: "tag", type: "button", text: "#" + t, onclick: function () { S.tag = t; sched(); } }); })) : null,
@@ -403,6 +437,139 @@ img { max-width: 100%; }
         h("div", { class: "sec-head" }, h("h2", { class: "t-sub", text: "최근 자료" }), h("span", { class: "t-meta", text: "LATEST" })),
         latest.length ? h("div", { class: "grid" }, latest.map(function (a) { return entryCard(a, likeBy, cmtBy); })) : emptyState("analysis")));
   }
+  /* ---------- markdown (small, safe: builds DOM nodes, never raw HTML) ---------- */
+  function dirOf(path) { var i = String(path || "").lastIndexOf("/"); return i < 0 ? "" : path.slice(0, i + 1); }
+  function resolveSrc(base, src) {
+    if (/^(https?:|data:|\/)/i.test(src)) return /^data:/i.test(src) ? "" : src;
+    return base + src;
+  }
+  function inline(text, base) {
+    var out = [], last = 0, m;
+    var re = /(\*\*([^*]+)\*\*|\*([^*\s][^*]*)\*|`([^`]+)`|!\[([^\]]*)\]\(([^)\s]+)[^)]*\)|\[([^\]]+)\]\(([^)\s]+)[^)]*\))/g;
+    while ((m = re.exec(text))) {
+      if (m.index > last) out.push(text.slice(last, m.index));
+      if (m[2] != null) out.push(h("strong", { text: m[2] }));
+      else if (m[3] != null) out.push(h("em", { text: m[3] }));
+      else if (m[4] != null) out.push(h("code", { text: m[4] }));
+      else if (m[6] != null) { var src = resolveSrc(base, m[6]); if (src) out.push(h("img", { src: src, alt: m[5], loading: "lazy" })); }
+      else out.push(/^https?:\/\//i.test(m[8]) ? h("a", { href: m[8], target: "_blank", rel: "noopener noreferrer", text: m[7] }) : m[7]);
+      last = re.lastIndex;
+    }
+    if (last < text.length) out.push(text.slice(last));
+    return out;
+  }
+  function stripNotionHeader(lines) {
+    var i = 0;
+    while (i < lines.length && !lines[i].trim()) i++;
+    if (i >= lines.length || !/^#\s/.test(lines[i])) return lines;
+    var j = i + 1;
+    while (j < lines.length && !lines[j].trim()) j++;
+    var k = j, block = [];
+    while (k < lines.length && lines[k].trim()) { block.push(lines[k]); k++; }
+    if (block.length >= 2 && block.every(function (l) { return /^[^:]{1,30}:(\s|$)/.test(l); })) return lines.slice(k);
+    return lines.slice(i + 1);
+  }
+  function renderMd(src, base) {
+    var lines = stripNotionHeader(String(src).replace(/\r\n?/g, "\n").split("\n"));
+    var root = h("div", { class: "prose" }), i = 0, m;
+    var special = /^(#{1,4}\s|>|\s*[-*]\s+|\s*\d+\.\s+|\s*(---+|\*\*\*+)\s*$|\|)/;
+    while (i < lines.length) {
+      var l = lines[i];
+      if (!l.trim()) { i++; continue; }
+      if ((m = l.match(/^(#{1,4})\s+(.*)$/))) { var lv = m[1].length <= 2 ? 2 : m[1].length; root.append(h("h" + lv, null, inline(m[2], base))); i++; continue; }
+      if (/^\s*(---+|\*\*\*+)\s*$/.test(l)) { root.append(h("hr")); i++; continue; }
+      if (/^>/.test(l)) {
+        var q = [];
+        while (i < lines.length && /^>/.test(lines[i])) { q.push(lines[i].replace(/^>\s?/, "")); i++; }
+        root.append(h("blockquote", null, q.join("\n").split(/\n\s*\n/).map(function (p) { return h("p", null, inline(p.replace(/\n/g, " ").trim(), base)); })));
+        continue;
+      }
+      if (/^\s*[-*]\s+/.test(l)) {
+        var ul = h("ul");
+        while (i < lines.length && /^\s*[-*]\s+/.test(lines[i])) { ul.append(h("li", null, inline(lines[i].replace(/^\s*[-*]\s+/, ""), base))); i++; }
+        root.append(ul); continue;
+      }
+      if (/^\s*\d+\.\s+/.test(l)) {
+        var ol = h("ol");
+        while (i < lines.length && /^\s*\d+\.\s+/.test(lines[i])) { ol.append(h("li", null, inline(lines[i].replace(/^\s*\d+\.\s+/, ""), base))); i++; }
+        root.append(ol); continue;
+      }
+      if (/^\|/.test(l) && i + 1 < lines.length && /^\|?\s*:?-{2,}/.test(lines[i + 1])) {
+        var cells = function (row) { return row.replace(/^\||\|\s*$/g, "").split("|").map(function (c) { return c.trim(); }); };
+        var head = cells(l); i += 2;
+        var body = [];
+        while (i < lines.length && /^\|/.test(lines[i])) { body.push(cells(lines[i])); i++; }
+        root.append(h("div", { class: "tbl" }, h("table", null,
+          h("thead", null, h("tr", null, head.map(function (c) { return h("th", null, inline(c, base)); }))),
+          h("tbody", null, body.map(function (r) { return h("tr", null, r.map(function (c) { return h("td", null, inline(c, base)); })); })))));
+        continue;
+      }
+      var para = [];
+      while (i < lines.length && lines[i].trim() && (para.length === 0 || !special.test(lines[i]))) { para.push(lines[i].trim()); i++; }
+      root.append(h("p", null, inline(para.join(" "), base)));
+    }
+    return root;
+  }
+
+  /* ---------- article page ---------- */
+  function loadArticle(a) {
+    if (!a.article || S.articles[a.id]) return;
+    S.articles[a.id] = { state: "loading" };
+    fetch(a.article, { cache: "no-store" })
+      .then(function (r) { if (!r.ok) throw new Error("x"); return r.text(); })
+      .then(function (t) { S.articles[a.id] = { state: "ok", text: t }; sched(); })
+      .catch(function () { S.articles[a.id] = { state: "err" }; sched(); });
+  }
+  function propRows(a) {
+    var rows = [];
+    function add(label, val, kind) { if (val == null || val === "" || (Array.isArray(val) && !val.length)) return; rows.push([label, val, kind]); }
+    add("매체", a.source, "text");
+    add("발행일", a.date ? fmtDate(a.date) : "", "text");
+    add("상태", a.status, "pill");
+    add("자료유형", a.type, "pill");
+    add("주제", topicsOf(a), "pills");
+    add("추천 대상", a.audience, "pills");
+    add("출처", safeUrl(a.url), "link");
+    add("출처등급", a.grade, "pill");
+    add("카테고리", a.category, "pill");
+    if (a.props && typeof a.props === "object") Object.keys(a.props).forEach(function (k) { add(k, String(a.props[k]), "text"); });
+    return rows;
+  }
+  function articlePage(id) {
+    var a = ENTRIES.filter(function (x) { return x.id === id; })[0];
+    var room = S.route;
+    var back = h("a", { class: "back", href: "#" + room, text: "← " + ROOMS[room].label });
+    if (!a) {
+      return h("div", { class: "post-wrap" }, back,
+        S.ready ? h("div", { class: "empty" }, h("strong", { text: "자료를 찾을 수 없어요" }), h("span", { text: "주소가 바뀌었거나 삭제된 자료일 수 있어요." }))
+                : h("div", { class: "skeleton" }));
+    }
+    loadArticle(a);
+    var st = a.article ? S.articles[a.id] : null;
+    var bodyNode;
+    if (a.article) {
+      if (!st || st.state === "loading") bodyNode = h("p", { class: "note", text: "글을 불러오는 중이에요…" });
+      else if (st.state === "err") bodyNode = h("p", { class: "note", text: "글 파일을 불러오지 못했어요. 파일 경로를 확인해주세요: " + a.article });
+      else bodyNode = renderMd(st.text, dirOf(a.article));
+    } else {
+      bodyNode = h("div", { class: "prose" }, a.subtitle ? h("h2", { text: a.subtitle }) : null, a.body ? h("p", { text: a.body }) : h("p", { class: "note", text: "아직 정리한 글이 없어요." }));
+    }
+    var imgs = Array.isArray(a.images) ? a.images : [];
+    return h("article", { class: "post-wrap" }, back,
+      h("h1", { class: "t-article", text: a.title }),
+      h("dl", { class: "props" }, propRows(a).map(function (r) {
+        var v = r[2] === "pill" ? pill(r[1]) : r[2] === "pills" ? [].concat(r[1]).map(pill)
+          : r[2] === "link" ? h("a", { class: "src-link", href: r[1], target: "_blank", rel: "noopener noreferrer", text: (function () { try { return new URL(r[1]).hostname.replace(/^www\./, ""); } catch (e) { return "원문"; } })() + " ↗" })
+          : r[1];
+        return h("div", { class: "prop" }, h("dt", { text: r[0] }), h("dd", null, v));
+      })),
+      h("section", { class: "sheet" },
+        imgs.length ? h("div", { class: "shots", role: "group", "aria-label": "차트와 그림" }, imgs.map(function (iid, i) {
+          return h("button", { type: "button", "aria-label": "크게 보기", onclick: function () { S.lightbox = { id: iid, alt: a.title }; sched(); } },
+            h("img", { src: imgSrc(iid), alt: a.title + " " + (i + 1), loading: "lazy" }));
+        })) : null,
+        bodyNode));
+  }
   function pillCls(v) { var n = 0; String(v).split("").forEach(function (c) { n = (n * 31 + c.charCodeAt(0)) >>> 0; }); return "pill pc" + (n % 7); }
   function pill(v) { return h("span", { class: pillCls(v), text: v, title: v }); }
   function topicsOf(a) { return Array.isArray(a.topics) ? a.topics : (Array.isArray(a.tags) ? a.tags : []); }
@@ -427,6 +594,7 @@ img { max-width: 100%; }
         a.body ? h("p", { class: "body", text: a.body }) : h("p", { class: "t-meta", text: "아직 정리한 요약이 없어요." }),
         h("div", { class: "meta-row" },
           a.date ? h("span", { class: "t-meta", text: fmtDate(a.date) }) : null,
+          a.article ? h("a", { class: "read-link", href: "#research/" + encodeURIComponent(a.id), text: "글 전체 읽기 →" }) : null,
           link ? h("a", { class: "src-link", href: link, target: "_blank", rel: "noopener noreferrer", text: "원문 보기 ↗" }) : null)) : null);
   }
   function researchPage() {
@@ -503,9 +671,11 @@ img { max-width: 100%; }
     if (S.composing) { S.pending = true; return; }
     capture();
     var likeBy = indexBy(S.likes, "target"), cmtBy = indexBy(S.comments, "target");
+    var cur = S.article ? ENTRIES.filter(function (x) { return x.id === S.article; })[0] : null;
+    document.title = cur ? cur.title + " · YOUTH PITCH LAB" : "YOUTH PITCH LAB";
     app.replaceChildren.apply(app, [
       nav(),
-      S.route === "home" ? home(likeBy, cmtBy) : roomPage(S.route, likeBy, cmtBy),
+      S.route === "home" ? home(likeBy, cmtBy) : S.article ? articlePage(S.article) : roomPage(S.route, likeBy, cmtBy),
       h("p", { class: "foot t-meta", text: "© YOUTH PITCH LAB" })
     ]);
     $("#layer").replaceChildren.apply($("#layer"), [
@@ -524,7 +694,11 @@ img { max-width: 100%; }
   /* ---------- routing ---------- */
   function readRoute() {
     var t = (location.hash || "").replace("#", "");
-    var next = t === "analysis" || t === "research" ? t : "home";
+    var parts = t.split("/");
+    var next = parts[0] === "analysis" || parts[0] === "research" ? parts[0] : "home";
+    var art = null;
+    if (next !== "home" && parts[1]) { try { art = decodeURIComponent(parts[1]); } catch (e) { art = parts[1]; } }
+    if (art !== S.article) { S.article = art; window.scrollTo(0, 0); }
     if (next !== S.route) { S.route = next; S.tag = null; S.q = ""; S.cat = "ALL"; S.fType = S.fStatus = S.fTopic = ""; S.drafts.q = ""; window.scrollTo(0, 0); }
     sched();
   }
@@ -553,6 +727,7 @@ img { max-width: 100%; }
       var r = await fetch("data.json", { cache: "no-store" });
       if (r.ok) { setEntries(await r.json()); sched(); }
     } catch (e) {}
+    S.ready = true; sched();
     var use = window.claude && window.claude.use ? window.claude.use.bind(window.claude) : null;
     if (!use) return;
     try {
