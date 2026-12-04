@@ -1,48 +1,102 @@
 {
-  "site": {},
-  "entries": [
-    {
-      "id": "202611-elementary-goals",
-      "room": "analysis",
-      "title": "초등 만세골 분석",
-      "subtitle": "초등학생은 어떤 실점이 많을까",
-      "body": "초등 실점유형 분류",
-      "tags": [
-        "초등",
-        "골"
-      ],
-      "images": [
-        "images/slide_01.png",
-        "images/slide_02.png",
-        "images/slide_03.png",
-        "images/slide_04.png",
-        "images/slide_05.png",
-        "images/slide_06.png",
-        "images/slide_07.png",
-        "images/slide_08.png",
-        "images/slide_09.png",
-        "images/slide_10.png",
-        "images/slide_11.png"
-      ],
-      "date": "2026-11-22"
-    },
-    {
-      "id": "202612-gk-technique-paper",
-      "room": "research",
-      "title": "Learning from the Pros: Extracting Professional Goalkeeper Technique from Broadcast Footage",
-      "category": "골키퍼",
-      "topics": [
-        "골키퍼",
-        "자세"
-      ],
-      "type": "논문",
-      "status": "요약됨",
-      "source": "Matthew Wear, Ryan Beal, Tim Matthews, Tim Norman, Sarvapali Ramchurn, 2022",
-      "url": "https://arxiv.org/abs/2202.12259",
-      "subtitle": "근거리에서 골키퍼의 방어 자세와 기술",
-      "body": "골키퍼들의 1vs1 방어자세, 몇m일때 도전하면 좋을까.",
-      "date": "2026-12-01",
-      "article": "posts/202612-gk-technique-paper.md"
-    }
-  ]
+ "site": {},
+ "entries": [
+  {
+   "id": "202611-elementary-goals",
+   "room": "analysis",
+   "title": "초등 만세골 분석",
+   "subtitle": "초등학생은 어떤 실점이 많을까",
+   "body": "초등 실점유형 분류",
+   "tags": [
+    "초등",
+    "골"
+   ],
+   "images": [
+    "images/slide_01.png",
+    "images/slide_02.png",
+    "images/slide_03.png",
+    "images/slide_04.png",
+    "images/slide_05.png",
+    "images/slide_06.png",
+    "images/slide_07.png",
+    "images/slide_08.png",
+    "images/slide_09.png",
+    "images/slide_10.png",
+    "images/slide_11.png"
+   ],
+   "date": "2026-11-22"
+  },
+  {
+   "id": "202612-gk-technique-paper",
+   "room": "research",
+   "title": "Learning from the Pros: Extracting Professional Goalkeeper Technique from Broadcast Footage",
+   "category": "전술·게임모델",
+   "topics": [
+    "1vs1",
+    "자세"
+   ],
+   "type": "논문",
+   "status": "요약됨",
+   "source": "Matthew Wear, Ryan Beal, Tim Matthews, Tim Norman, Sarvapali Ramchurn, 2022",
+   "url": "https://arxiv.org/abs/2202.12259",
+   "subtitle": "근거리에서 골키퍼의 방어 자세와 기술",
+   "body": "골키퍼들의 1vs1 방어자세, 몇m일때 도전하면 좋을까.",
+   "date": "2026-12-01",
+   "article": "posts/202612-gk-technique-paper.md"
+  },
+  {
+   "id": "202612-maturity-training-load",
+   "room": "research",
+   "title": "Maturity-associated considerations for training load, injury risk, and physical performance in youth soccer: One size does not fit all",
+   "category": "성장·훈련",
+   "topics": [
+    "성장기",
+    "부상",
+    "훈련부하"
+   ],
+   "type": "논문",
+   "status": "요약됨",
+   "source": "Towlson et al., Journal of Sport and Health Science, 2021",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8343060",
+   "subtitle": "같은 나이라도 성숙도가 다르면 훈련도 달라야 한다",
+   "body": "서술형 리뷰. 성장 급등기(PHV) 전후로 체력 발달이 고르지 않고 부상 위험이 올라가므로, 3~4개월마다 성숙도를 점검하고 훈련 부하를 개별 관리해야 한다고 정리한다.",
+   "date": "2026-12-04"
+  },
+  {
+   "id": "202612-motor-performance-longitudinal",
+   "room": "research",
+   "title": "Motor Performance in Male Youth Soccer Players: A Systematic Review of Longitudinal Studies",
+   "category": "성장·훈련",
+   "topics": [
+    "성장기",
+    "운동수행",
+    "체력"
+   ],
+   "type": "논문",
+   "status": "요약됨",
+   "source": "Abarghoueinejad et al., Sports, 2021",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8072970",
+   "subtitle": "유소년 선수의 체력은 나이가 아니라 성장 시점에 따라 달라진다",
+   "body": "종단 연구 32편(약 12,000명)을 종합한 체계적 문헌고찰. 속도·순발력·민첩성 향상이 PHV 전후에 비선형으로 몰리고 시기도 달라, 한 번의 측정이 아니라 장기 추적으로 선수를 판단해야 한다고 말한다.",
+   "date": "2026-12-04"
+  },
+  {
+   "id": "202612-elite-adolescent-training-management",
+   "room": "research",
+   "title": "Training Management of the Elite Adolescent Soccer Player throughout Maturation",
+   "category": "성장·훈련",
+   "topics": [
+    "훈련설계",
+    "성장기",
+    "부상예방"
+   ],
+   "type": "논문",
+   "status": "요약됨",
+   "source": "McBurnie, Dos'Santos, Johnson, Leng, Sports, 2021",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8708071/",
+   "subtitle": "엘리트 유소년의 성장 단계별 훈련 관리 가이드",
+   "body": "서술형 리뷰. 소규모게임 위주의 반복적인 훈련은 과사용 위험을 키우고 고속 주행 노출은 부족하게 만들 수 있어, 다종목·운동능력 훈련을 보완하고 2~3개월마다 성장·성숙을 점검하라고 제안한다.",
+   "date": "2026-12-04"
+  }
+ ]
 }
