@@ -44,7 +44,7 @@
       "date": "2026-12-01"
     },
     {
-      "id": "202612-example-article",
+      "id": "202612-gk-technique-paper",
       "room": "research",
       "title": "글 제목",
       "category": "훈련 방법론",
@@ -63,7 +63,7 @@
       "subtitle": "목록에 보이는 한 줄 요약",
       "body": "목록을 펼쳤을 때 보이는 짧은 요약",
       "date": "2026-12-03",
-      "article": "posts/202612-example-article.md"
+      "article":"posts/202612-gk-technique.md"
     }
   ]
 }
