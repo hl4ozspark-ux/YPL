@@ -484,15 +484,24 @@ img { max-width: 100%; }
         root.append(h("blockquote", null, q.join("\n").split(/\n\s*\n/).map(function (p) { return h("p", null, inline(p.replace(/\n/g, " ").trim(), base)); })));
         continue;
       }
-      if (/^\s*[-*]\s+/.test(l)) {
-        var ul = h("ul");
-        while (i < lines.length && /^\s*[-*]\s+/.test(lines[i])) { ul.append(h("li", null, inline(lines[i].replace(/^\s*[-*]\s+/, ""), base))); i++; }
-        root.append(ul); continue;
-      }
-      if (/^\s*\d+\.\s+/.test(l)) {
-        var ol = h("ol");
-        while (i < lines.length && /^\s*\d+\.\s+/.test(lines[i])) { ol.append(h("li", null, inline(lines[i].replace(/^\s*\d+\.\s+/, ""), base))); i++; }
-        root.append(ol); continue;
+      if (/^\s*([-*]|\d+\.)\s+/.test(l)) {
+        var ordered = /^\s*\d+\./.test(l);
+        var lre = ordered ? /^\s*\d+\.\s+(.*)$/ : /^\s*[-*]\s+(.*)$/;
+        var list = h(ordered ? "ol" : "ul"), cur = null;
+        if (ordered) { var st = parseInt(l.match(/^\s*(\d+)\./)[1], 10); if (st > 1) list.setAttribute("start", String(st)); }
+        while (i < lines.length) {
+          var ln = lines[i], mm = ln.match(lre);
+          if (mm) { cur = h("li", null, inline(mm[1], base)); list.append(cur); i++; continue; }
+          if (!ln.trim()) {
+            var j = i + 1;
+            while (j < lines.length && !lines[j].trim()) j++;
+            if (j < lines.length && lre.test(lines[j])) { i = j; continue; }
+            break;
+          }
+          if (cur && /^\s+\S/.test(ln)) { cur.append(h("br")); add(cur, inline(ln.trim(), base)); i++; continue; }
+          break;
+        }
+        root.append(list); continue;
       }
       if (/^\|/.test(l) && i + 1 < lines.length && /^\|?\s*:?-{2,}/.test(lines[i + 1])) {
         var cells = function (row) { return row.replace(/^\||\|\s*$/g, "").split("|").map(function (c) { return c.trim(); }); };
