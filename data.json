@@ -30,7 +30,7 @@
       "id": "202612-gk-technique-paper",
       "room": "research",
       "title": "Learning from the Pros: Extracting Professional Goalkeeper Technique from Broadcast Footage",
-      "category": "골키퍼",
+      "category": "전술·게임모델",
       "topics": [
         "1vs1",
         "자세"
@@ -41,29 +41,8 @@
       "url": "https://arxiv.org/abs/2202.12259",
       "subtitle": "근거리에서 골키퍼의 방어 자세와 기술",
       "body": "골키퍼들의 1vs1 방어자세, 몇m일때 도전하면 좋을까.",
-      "date": "2026-12-01"
-    },
-    {
-      "id": "202612-gk-technique-paper",
-      "room": "research",
-      "title": "글 제목",
-      "category": "훈련 방법론",
-      "topics": [
-        "전술·방법론",
-        "유소년·육성"
-      ],
-      "type": "자체 분석",
-      "status": "요약됨",
-      "audience": [
-        "코치"
-      ],
-      "source": "매체 또는 학술지",
-      "url": "https://원문주소",
-      "grade": "1차(논문/공식)",
-      "subtitle": "목록에 보이는 한 줄 요약",
-      "body": "목록을 펼쳤을 때 보이는 짧은 요약",
-      "date": "2026-12-03",
-      "article":"posts/202612-gk-technique.md"
+      "date": "2026-12-01",
+      "article": "posts/202612-gk-technique-paper.md"
     }
   ]
 }
