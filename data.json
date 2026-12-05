@@ -210,7 +210,7 @@
    "subtitle": "근거리에서 골키퍼의 방어 자세와 기술",
    "body": "골키퍼들의 1vs1 방어자세, 몇m일때 도전하면 좋을까.",
    "date": "2026-12-01",
-   "article": "posts/202612-gk-technique-paper.md"
+   "article": "posts/202612-gk-technique-paper.txt"
   },
   {
    "id": "202612-maturity-training-load",
@@ -265,7 +265,7 @@
    "subtitle": "엘리트 유소년의 성장 단계별 훈련 관리 가이드",
    "body": "서술형 리뷰. 소규모게임 위주의 반복적인 훈련은 과사용 위험을 키우고 고속 주행 노출은 부족하게 만들 수 있어, 다종목·운동능력 훈련을 보완하고 2~3개월마다 성장·성숙을 점검하라고 제안한다.",
    "date": "2026-12-04",
-   "article":post/202612-유소년부상예방.md"
+   "article":"posts/202612-youth-injury.md"
   },
   {
    "id": "202612-maturity-athletic-performance",
