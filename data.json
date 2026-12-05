@@ -2,27 +2,27 @@
  "site": {},
  "entries": [
   {
- "id": "202612-setpiece-insight",
- "room": "insight",
- "title": "(예시) 세트피스 실점, 훈련에서 이렇게 줄여요",
- "subtitle": "초등 지도자와 학부모를 위한 정리",
- "date": "2026-12-05",
- "audience": [
-  "지도자",
-  "학부모"
- ],
- "topics": [
-  "세트피스",
-  "실점"
- ],
- "conclusion": "초등 실점은 세트피스에서 가장 많이 나왔고, 마킹 약속 하나만 정해도 줄일 수 있어요. (예시)",
- "related": [
-  "sample-concede-type",
-  "202611-elementary-goals",
-  "202612-gk-technique-paper"
- ],
- "article": "posts/202612-setpiece-insight.md"
-}
+   "id": "202612-setpiece-insight",
+   "room": "insight",
+   "title": "(예시) 세트피스 실점, 훈련에서 이렇게 줄여요",
+   "subtitle": "초등 지도자와 학부모를 위한 정리",
+   "date": "2026-12-05",
+   "audience": [
+    "지도자",
+    "학부모"
+   ],
+   "topics": [
+    "세트피스",
+    "실점"
+   ],
+   "conclusion": "초등 실점은 세트피스에서 가장 많이 나왔고, 마킹 약속 하나만 정해도 줄일 수 있어요. (예시)",
+   "related": [
+    "sample-concede-type",
+    "202611-elementary-goals",
+    "202612-gk-technique-paper"
+   ],
+   "article": "posts/202612-setpiece-insight.md"
+  },
   {
    "id": "sample-concede-type",
    "room": "data",
